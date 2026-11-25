@@ -343,8 +343,14 @@ def when_of(ev):
 
 
 def span_of(ev):
-    """終日予定の最終日（その日を含む）。Google は end を「含まない」で保存する。"""
+    """日をまたぐ予定の最終日（その日を含む）。終日予定は Google が end を「含まない」で
+    保存する。時刻つきの予定が 00:00 に終わるときは、その前の日までとみなす。"""
     s, e = ev.get("start", {}), ev.get("end", {})
+    if "dateTime" in s and "dateTime" in e:
+        first = datetime.fromisoformat(s["dateTime"]).date()
+        end = datetime.fromisoformat(e["dateTime"])
+        last = end.date() - timedelta(days=1) if end.strftime("%H:%M") == "00:00" else end.date()
+        return last if last > first else None
     if "date" not in s or "date" not in e:
         return None
     last = datetime.strptime(e["date"], "%Y-%m-%d").date() - timedelta(days=1)
