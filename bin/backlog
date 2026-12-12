@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""backlog を軽く読む・畳む。40KB の backlog.md を文脈に丸ごと入れないための道具（2026-11-30）。
+
+  bin/backlog open [--grep 語] [パス...]   開いている項目（[ ] と [~]）の見出しと next: だけ、file:line つき
+  bin/backlog archive [--days 8] [--apply] [パス...]
+        終わった項目（[x] と [-]）のうち、いちばん新しい日付が N 日より前のものを
+        同じフォルダの backlog-archive.md へ移す。既定は見るだけ（--apply で書く）。
+        7日の流量（bin/menu の b）を変えないよう、既定は 8 日より前だけ。
+
+パスを省くと、全ドメインの backlog.md と tasks/backlog.md。パスはファイルでもフォルダでもよい
+（フォルダなら直下の backlog.md。例: knowledge/domains/job-hunt）。
+項目の中身が要るときだけ、出てきた file:line を Read の offset で開く。
+"""
+from __future__ import annotations
+
+import datetime as dt
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ITEM = re.compile(r"^- \[([ ~x\-])\]")
+DATE = re.compile(r"(20\d{2})-(\d{2})-(\d{2})|(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])")
+WIDTH = 150
+
+
+def files(paths: list[str]) -> list[Path]:
+    if not paths:
+        return sorted((ROOT / "knowledge" / "domains").glob("**/backlog.md")) + [ROOT / "tasks" / "backlog.md"]
+    out = []
+    for p in paths:
+        q = Path(p)
+        q = q if q.is_absolute() else Path.cwd() / q
+        out.append(q / "backlog.md" if q.is_dir() else q)
+    return [f for f in out if f.exists()]
+
+
+def items(lines: list[str]):
+    """(開始行, 終了行(含まず), 印, 節の見出し) を返す。項目は次の `- [` か見出しか空でない非インデント行まで。"""
+    section, i, n = "", 0, len(lines)
+    while i < n:
+        line = lines[i]
+        if line.startswith("#"):
+            section = line.lstrip("#").strip()
+        m = ITEM.match(line)
+        if not m:
+            i += 1
+            continue
+        j = i + 1
+        while j < n and (lines[j].startswith((" ", "\t")) or lines[j].strip() == "") and not ITEM.match(lines[j]):
+            j += 1
+        # 末尾の空行は項目に含めない
+        k = j
+        while k > i + 1 and lines[k - 1].strip() == "":
+            k -= 1
+        yield i, k, m.group(1), section
+        i = j
+
+
+def short(s: str) -> str:
+    s = re.sub(r"\*\*", "", s.strip())
+    return s if len(s) <= WIDTH else s[: WIDTH - 1] + "…"
+
+
+def rel(f: Path) -> str:
+    try:
+        return str(f.relative_to(ROOT))
+    except ValueError:
+        return str(f)
+
+
+def cmd_open(args: list[str]) -> int:
+    grep = None
+    if "--grep" in args:
+        k = args.index("--grep")
+        grep = args[k + 1]
+        args = args[:k] + args[k + 2:]
+    for f in files(args):
+        lines = f.read_text(encoding="utf-8").splitlines()
+        shown = []
+        for s, e, mark, sec in items(lines):
+            if mark not in " ~" or sec.startswith(("💤", "完了", "Done")):
+                continue
+            body = lines[s:e]
+            if grep and not any(grep in l for l in body):
+                continue
+            nxt = next((l.strip().removeprefix("- ") for l in body[1:] if l.strip().startswith(("- next:", "next:"))), None)
+            shown.append(f"{rel(f)}:{s + 1}  {short(lines[s][2:])}")
+            if nxt:
+                shown.append(f"    {short(nxt)}")
+        if shown:
+            print("\n".join(shown))
+    return 0
+
+
+def newest(body: list[str], today: dt.date) -> dt.date | None:
+    best = None
+    for l in body:
+        for m in DATE.finditer(l):
+            try:
+                if m.group(1):
+                    d = dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+                else:
+                    d = dt.date(today.year, int(m.group(4)), int(m.group(5)))
+                    if d > today + dt.timedelta(days=60):
+                        d = d.replace(year=today.year - 1)
+            except ValueError:
+                continue
+            best = d if best is None or d > best else best
+    return best
+
+
+def cmd_archive(args: list[str]) -> int:
+    apply = "--apply" in args
+    args = [a for a in args if a != "--apply"]
+    days = 8
+    if "--days" in args:
+        k = args.index("--days")
+        days = int(args[k + 1])
+        args = args[:k] + args[k + 2:]
+    today = dt.date.today()
+    cut = today - dt.timedelta(days=days)
+    total = 0
+    for f in files(args):
+        lines = f.read_text(encoding="utf-8").splitlines()
+        move = []
+        for s, e, mark, _ in items(lines):
+            if mark not in "x-":
+                continue
+            d = newest(lines[s:e], today)
+            if d is not None and d < cut:
+                move.append((s, e))
+        if not move:
+            continue
+        size = sum(len("\n".join(lines[s:e])) for s, e in move)
+        print(f"{rel(f)}: {len(move)} 件（約 {size // 1000}KB）")
+        total += len(move)
+        if not apply:
+            continue
+        drop = set()
+        block = []
+        for s, e in move:
+            drop.update(range(s, e))
+            block += lines[s:e] + [""]
+        keep = [l for i, l in enumerate(lines) if i not in drop]
+        # 連続する空行を1つに
+        out = []
+        for l in keep:
+            if l.strip() == "" and out and out[-1].strip() == "":
+                continue
+            out.append(l)
+        arc = f.with_name("backlog-archive.md")
+        head = arc.read_text(encoding="utf-8").splitlines() if arc.exists() else [
+            "# Backlog Archive", "",
+            "終わった項目の置き場（bin/backlog archive が移す）。ブリーフもセッションも読まない。履歴を引くときだけ開く。", ""]
+        new = head[:4] + [f"## {today.isoformat()} に移した分", ""] + block + head[4:]
+        arc.write_text("\n".join(new).rstrip() + "\n", encoding="utf-8")
+        f.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8")
+    if not apply and total:
+        print("（見ただけ。移すなら --apply）")
+    return 0
+
+
+def main() -> int:
+    a = sys.argv[1:]
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    if a[0] == "open":
+        return cmd_open(a[1:])
+    if a[0] == "archive":
+        return cmd_archive(a[1:])
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

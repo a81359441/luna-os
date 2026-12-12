@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# /clear チェック。保存・共有・再開点の3行を、記憶ではなくコマンドで確かめる。
+# 使い方: bin/clear-check          … 続ける仕事（再開ポインタが必要）
+#         bin/clear-check --done   … 完了した仕事（次の仕事が無いので再開点は不要）
+# 3つとも ✅ のときだけ exit 0。モデルはこの出力をそのまま見せ、exit 0 のときだけ「/clear して大丈夫」と言う。
+# なぜスクリプトか: 記憶で書いたチェックは、ポインタの書き忘れや未 push でも ✅ になることがあった。
+set -u
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT" || exit 2
+ok=1; why=()
+
+if [ -z "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]; then s="✅ 変更はすべてコミット済み"
+else s="❌ コミットしていない変更がある"; ok=0; why+=("コミット"); fi
+
+if ! git rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1; then
+  p="❌ このブランチ（$(git branch --show-current)）に上流が無い"; ok=0; why+=("push")
+elif [ -n "$(git rev-list '@{u}..HEAD' 2>/dev/null)" ]; then
+  p="❌ push していないコミットがある（$(git rev-list --count '@{u}..HEAD') 件）"; ok=0; why+=("push")
+else p="✅ $(git rev-parse --abbrev-ref '@{u}') に push 済み"; fi
+
+PTR="$ROOT/.session/resume-pending"
+if [ "${1:-}" = "--done" ]; then r="✅ 完了した仕事なので再開点は不要"
+elif [ -s "$PTR" ]; then r="✅ .session/resume-pending あり: $(head -1 "$PTR" | cut -c1-60)"
+else r="❌ .session/resume-pending が無い（closeout「続ける」の手順4）。/clear しても自動で戻らない"; ok=0; why+=("再開ポインタ"); fi
+
+echo "/clear チェック"
+echo "  保存   $s"
+echo "  共有   $p"
+echo "  再開点 $r"
+if [ $ok = 1 ]; then echo "→ /clear して大丈夫"; exit 0
+else echo "→ まだ /clear しない: ${why[*]} が足りない"; exit 1; fi

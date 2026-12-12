@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""HTML ページの地図を出す。直す前に 100KB のページを丸ごと Read しないため（2026-11-30）。
+
+  bin/html-outline <file.html>            見出し・section・script・データ配列の行の範囲と大きさ
+  bin/html-outline <file.html> --grep 語   その語を含む行の番号だけ（1行 160 字で切る）
+
+出た範囲だけを Read の offset/limit で開き、Edit で直す。自分で作ったページを丸ごと読み直さない。
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+OPEN = re.compile(r"<(section|script|style|h[1-3]|template|dialog)\b([^>]*)>", re.I)
+DATA = re.compile(r"^\s*(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*[\[{]")
+
+
+def label(attrs: str) -> str:
+    m = re.search(r'\b(id|class|data-tab)="([^"]+)"', attrs)
+    return f'{m.group(1)}="{m.group(2)}"' if m else ""
+
+
+def main() -> int:
+    a = sys.argv[1:]
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    f = Path(a[0])
+    lines = f.read_text(encoding="utf-8").splitlines()
+    if "--grep" in a:
+        w = a[a.index("--grep") + 1]
+        for i, l in enumerate(lines, 1):
+            if w in l:
+                print(f"{i}: {l.strip()[:160]}")
+        return 0
+    print(f"{f}  {len(lines)} 行  {f.stat().st_size // 1000}KB")
+    stack: list[tuple[str, int, str]] = []
+    for i, l in enumerate(lines, 1):
+        for m in OPEN.finditer(l):
+            tag = m.group(1).lower()
+            if tag.startswith("h"):
+                text = re.sub(r"<[^>]+>", "", l[m.end():]).strip()[:60]
+                print(f"  {i:>5}      {tag}  {text}")
+            else:
+                stack.append((tag, i, label(m.group(2))))
+        for tag in ("section", "script", "style", "template", "dialog"):
+            if f"</{tag}>" in l.lower():
+                for k in range(len(stack) - 1, -1, -1):
+                    if stack[k][0] == tag:
+                        t, s, lab = stack.pop(k)
+                        size = sum(len(x) for x in lines[s - 1:i])
+                        print(f"  {s:>5}-{i:<5} {t} {lab}  {size // 1000}KB")
+                        break
+        d = DATA.match(l)
+        if d:
+            j = i
+            if not l.rstrip().endswith((";", "]", "}")):
+                while j < len(lines) and not re.match(r"^\s*[\]}];?\s*$", lines[j]):
+                    j += 1
+                j += 1
+            size = sum(len(x) for x in lines[i - 1:j])
+            if size > 2000:
+                print(f"  {i:>5}-{j:<5}   data {d.group(1)}  {size // 1000}KB")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
