@@ -8,7 +8,10 @@ set -u
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 [ -x bin/lint ] || exit 0
 
-out="$(NO_COLOR=1 bin/lint --emdash-only 2>/dev/null)"
+# 今の編集で書いたファイルだけを見る（フックの stdin の JSON から）。パスがなければ何もしない。
+file="$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("tool_input",{}).get("file_path",""))' 2>/dev/null)"
+[ -n "$file" ] || exit 0
+out="$(NO_COLOR=1 bin/lint --emdash-only "$file" 2>/dev/null)"
 if [ -n "$out" ]; then
   {
     echo "ダッシュを書きました（ハードルール: どの言語・どのドメインでも禁止）。後回しにせず、今この場で文を組み直してください:"

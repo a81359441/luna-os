@@ -194,14 +194,19 @@ def is_primary_source(p: Path) -> bool:
 
 # ---------------------------------------------------------------- 検査
 
-def check_em_dashes(r: Report, files: list[Path], enforcing: bool) -> None:
+def check_em_dashes(r: Report, files: list[Path], enforcing: bool, only: str | None = None) -> None:
     label = "追加行" if enforcing else "追跡ファイル"
     r.section(f"ダッシュ検査 / {label}（ハードルール: どの言語・どのドメインでも禁止）")
     hits: list[tuple[str, int, str]] = []
     if enforcing:
         # このツリーが追加した分だけを裁く。触っただけのファイルの古い文章は
         # 「今回の違反」ではない。
+        if only:
+            p = Path(only)
+            only = rel(p if p.is_absolute() else ROOT / p)
         for path, lineno, text in added_lines():
+            if only and path != only:
+                continue
             if any(path.startswith(d) for d in PRIMARY_SOURCE_DIRS):
                 continue
             if EM_DASH_RE.search(text):
@@ -780,7 +785,10 @@ def main() -> int:
 
     if emdash_only:
         # PostToolUse フック用の高速経路。glob も git branch も呼ばない。
-        check_em_dashes(r, [], enforcing=True)
+        # パス（今の編集で書いたファイル）があれば、そのファイルだけを見る。
+        # 関係ない未追跡ファイルのせいで毎回警告が出ないように。
+        only = [a for a in sys.argv[1:] if not a.startswith("--")]
+        check_em_dashes(r, [], enforcing=True, only=only[0] if only else None)
         return 1 if r.findings else 0
 
     scope = changed_markdown(whole_branch=branch_mode) if diff_mode else tracked_markdown()
