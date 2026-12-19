@@ -32,6 +32,11 @@ dir="${CLAUDE_PROJECT_DIR:-.}/.session"
 
 self="${CLAUDE_CODE_SESSION_ID:-${GROK_SESSION_ID:-}}"
 self_pid="$(agent_pid)"
+# Windows の Git Bash では ps -o が通らず、プロセスで確かめられない。
+# 更新時刻だけだと /clear のたびに誤って鳴るので、Windows では黙る（鳴らない方が、嘘の警告よりまし）
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) [ -n "$self_pid" ] || exit 0 ;;
+esac
 
 others=0
 names=""

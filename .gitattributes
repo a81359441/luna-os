@@ -1,0 +1,9 @@
+# Windows の Git は既定で改行を CRLF に変える。bash のスクリプトとフックは
+# CRLF だと「$'\r': command not found」で止まるので、どこでも LF で取り出す。
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.ico binary

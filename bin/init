@@ -30,11 +30,20 @@ cd "$ROOT"
 PH="{{""AI_NAME""}}"
 
 # 2. コマンド名の衝突を先に確かめる（何も書き換える前に止まれるように）
+# Windows（Git for Windows の Git Bash）かどうか。そこでは ln -s が既定でコピーになり、
+# コピーされた bin/start は自分のリポジトリを見失うので、リンクの代わりに小さな起動スクリプトを置く
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) WINDOWS=1 ;;
+  *) WINDOWS=0 ;;
+esac
+
 LINK="$HOME/.local/bin/$CMD"
 if [ -L "$LINK" ] && [ "$(readlink "$LINK")" = "$ROOT/bin/start" ]; then
   :
+elif [ "$WINDOWS" = 1 ] && [ -f "$LINK" ] && grep -qsF "exec \"$ROOT/bin/start\"" "$LINK"; then
+  :
 elif [ -e "$LINK" ] || command -v "$CMD" >/dev/null 2>&1; then
-  echo "TAKEN: '$CMD' は、この Mac で既に使われています。別のコマンド名にしてください。" >&2
+  echo "TAKEN: '$CMD' は、このパソコンで既に使われています。別のコマンド名にしてください。" >&2
   exit 3
 fi
 
@@ -45,22 +54,31 @@ if [ -n "$files" ]; then
   # sed の置換文字列で特別な意味を持つ & / \ を逃がす
   esc=$(printf '%s' "$NAME" | sed -e 's/[\/&\\]/\\&/g')
   echo "$files" | while IFS= read -r f; do
-    sed -i '' "s/$PH/$esc/g" "$f"
+    # sed -i '' は Mac の sed 専用で、Windows（GNU sed）では失敗する。
+    # -i.bak はどちらの sed でも通るので、できた .bak をすぐ消す
+    sed -i.bak "s/$PH/$esc/g" "$f" && rm -f "$f.bak"
   done
 fi
 echo "名前: $NAME（$(echo "$files" | grep -c . ) ファイル）"
 
 # 2. 呼び出しコマンド
 mkdir -p "$HOME/.local/bin"
-ln -sf "$ROOT/bin/start" "$LINK"
+if [ "$WINDOWS" = 1 ]; then
+  printf '#!/usr/bin/env bash\nexec "%s/bin/start" "$@"\n' "$ROOT" > "$LINK"
+  chmod +x "$LINK"
+  RC="$HOME/.bashrc"   # Git Bash が読む設定ファイル
+else
+  ln -sf "$ROOT/bin/start" "$LINK"
+  RC="$HOME/.zshrc"
+fi
 if ! printf '%s' ":$PATH:" | grep -q ":$HOME/.local/bin:"; then
-  if ! grep -qs '.local/bin' "$HOME/.zshrc"; then
-    echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshrc"
+  if ! grep -qs '.local/bin' "$RC"; then
+    echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$RC"
   fi
 fi
 echo "呼び出し: $CMD"
 
-# 3. git の名前とメール（コミットに要る。新しい Mac では空のことが多い）
+# 3. git の名前とメール（コミットに要る。新しいパソコンでは空のことが多い）
 if [ -z "$(git config --global user.email || true)" ]; then
   if login=$(gh api user --jq .login 2>/dev/null) && id=$(gh api user --jq .id 2>/dev/null); then
     git config --global user.name "$login"
