@@ -577,7 +577,7 @@ def backlog_items(path: Path, domain: str) -> list[dict]:
         """
         if not cur or cur["state"] not in " ~":
             return
-        body = cur.pop("body")
+        body = cur["body"]  # 残す: mytask が項目のリンクをここから読む
         # 🔒 が項目のどこかにあれば、この端末から出さない印。PRIVATE 参照。
         cur["private"] = any(PRIVATE in line for line in body)
         cur["decision"] = any(DECISION in line for line in body)
@@ -591,6 +591,9 @@ def backlog_items(path: Path, domain: str) -> list[dict]:
         cur["added"] = dt.date.fromisoformat(m.group(1)) if m else None
         # closeout の「続ける」出口が残した次の一手。これがある [~] だけが resume の対象。
         cur["next"] = next((l.split("next:", 1)[1].strip() for l in body if "next:" in l), "")
+        # 点数（`score: 案 4/3/2 · 理由`）。数字の順は knowledge/priority-axes.json の軸の順。
+        sc = next((SCORE.match(l) for l in body if SCORE.match(l)), None)
+        cur["score"] = ([int(x) for x in sc.group(2, 3, 4)], bool(sc.group(1)), (sc.group(5) or "").strip()) if sc else None
         for line in body:
             if "⏰" in line:
                 cur["due"] = parse_due(line.split("⏰", 1)[1])
@@ -1081,7 +1084,156 @@ def brief_model(names: dict, refresh: bool = False) -> dict:
             nudges.append(health)
     m["dontmiss"] = [{"text": t, "source": "computed", "private": False} for t in nudges]
     m["recent"] = recent_work()
+    # Home の My Tasks: 全部の開いた項目を1列に（点数、急ぎ、期限の順）。
+    m["priority"] = priority(items, today, task)
+    m["mytask"] = mytask(m["priority"], items, today)
+    m["mytask_axes"] = [{"key": a["key"], "label": a.get("label") or a["key"]} for a in mytask_axes()]
     return m
+
+
+# ── やることの順位と mytask（Home の My Tasks）────────────────────────────
+# 点数の3軸は本人のもの。knowledge/priority-axes.json に書く（git に載る）。各項目は
+# backlog に `score: 案 4/3/2 · 理由` を持ち、数字はその軸の順。`案` は AI の下書きの印で、
+# 本人が直したら消す。軸のファイルが無ければ、全部「点数なし」で急ぎの順に並ぶ。
+AXES_FILE = ROOT / "knowledge" / "priority-axes.json"
+SCORE = re.compile(r"^score:\s*(案)?\s*([1-5])/([1-5])/([1-5])\s*(?:·\s*(.*))?$")
+URL = re.compile(r"https?://[^\s)>\]`'\"、。）]+")
+PATHREF = re.compile(r"`((?:\.\./|knowledge/|bin/|research/|tasks/)[^`\s]+)`")
+
+
+def mytask_axes() -> list[dict]:
+    """点数の3軸（knowledge/priority-axes.json）。無い・読めないときは空。"""
+    try:
+        axes = json.loads(AXES_FILE.read_text(encoding="utf-8")).get("axes", [])
+    except (OSError, ValueError):
+        return []
+    return [a for a in axes if isinstance(a, dict) and a.get("key")][:3]
+
+
+def link_kind(url: str) -> str:
+    for host, kind in (("slack.com", "Slack"), ("github.com", "GitHub"), ("claude.ai/artifact", "Artifact"),
+                       ("granola", "Granola"), ("docs.google", "Google"), ("calendar.google", "Calendar"),
+                       ("mail.google", "Gmail")):
+        if host in url:
+            return kind
+    return "File" if url.startswith("file://") else "Web"
+
+
+def item_links(i: dict) -> list[dict]:
+    """項目に書いてある URL とリポジトリ内のパスを、Home のリンクの形で返す。"""
+    out, seen = [], set()
+    base = (ROOT / i["file"]).parent
+    for line in i.get("body", []):
+        for u in URL.findall(line):
+            if u not in seen:
+                seen.add(u)
+                out.append({"kind": link_kind(u), "label": u.split("//", 1)[1][:60], "url": u})
+        for ref in PATHREF.findall(line):
+            ref = ref.split(":", 1)[0].rstrip("/")
+            for cand in (ROOT / ref, base / ref):
+                if cand.exists():
+                    u = cand.resolve().as_uri()
+                    if u not in seen:
+                        seen.add(u)
+                        out.append({"kind": "File", "label": ref, "url": u})
+                    break
+    return out
+
+
+def priority(items: list[dict], today: dt.date, row) -> list[dict]:
+    """開いている項目を全部、急ぎの順に1列に並べる。各行に理由を1行つける。
+
+    段（上から）: 期限切れ（OVERDUE_FOLD 日以内）、URGENT_DAYS 日以内の期限、
+    1週間以内の ★、ほかの ★、1週間以上待っている ⚠要判断（古い順）、1週間以内の
+    進行中 [~]、新しい ⚠要判断、2週間以内の期限、進行中、古い期限切れ、残り。
+    同じ段の中は ★ が先、次に期限の近い順、次に古い順。
+    """
+    def tier(i: dict) -> int:
+        d = (i["due"] - today).days if i["due"] else None
+        wait = (today - i["added"]).days if i["added"] else 0
+        if d is not None and -OVERDUE_FOLD <= d < 0:
+            return 0
+        if d is not None and 0 <= d <= URGENT_DAYS:
+            return 1
+        if i["star"]:
+            return 2 if d is not None and d <= 7 else 3
+        if i["decision"] and wait >= 7:
+            return 4
+        if i["state"] == "~" and d is not None and d <= 7:
+            return 5
+        if i["decision"]:
+            return 6
+        if d is not None and 0 <= d <= 14:
+            return 7
+        if i["state"] == "~":
+            return 8
+        if d is not None and d < 0:
+            return 9
+        return 10
+
+    def reason(i: dict) -> str:
+        bits = []
+        if i["decision"]:
+            wait = (today - i["added"]).days if i["added"] else None
+            bits.append(f"要判断・{wait}日待ち" if wait else "要判断")
+        if i["due"]:
+            n = (i["due"] - today).days
+            bits.append(due_word(i["due"], today) if n < 0 else
+                        ("今日まで" if n == 0 else f"{i['due'].month}/{i['due'].day} まで"))
+        if i["star"]:
+            bits.append("★")
+        if i["state"] == "~":
+            bits.append("進行中")
+        return " · ".join(bits) or "期限なし"
+
+    def key(i: dict):
+        t = tier(i)
+        if t in (4, 6):  # 判断待ちは待っている長い順
+            return (t, i["added"] or dt.date.max, "")
+        return (t, not i["star"], i["due"] or dt.date.max, i["added"] or dt.date.max)
+
+    out = []
+    for n, i in enumerate(sorted(items, key=key), 1):
+        r = row(i)
+        r.update(rank=n, reason=reason(i), state="doing" if i["state"] == "~" else "open",
+                 star=bool(i["star"]), decision=bool(i["decision"]), domain=i["domain"])
+        out.append(r)
+    return out
+
+
+def mytask(ranked: list[dict], items: list[dict], today: dt.date) -> list[dict]:
+    """開いている項目を Home の My Tasks の形で返す。並びは点数の高い順、同点は急ぎの順
+    （priority の順）。点数が無ければ急ぎの順そのまま。数字や結果は作らない。"""
+    by = {(i["file"], i["line"]): i for i in items}
+    axes = mytask_axes()
+    out = []
+    for r in ranked:
+        i = by.get((r["src"]["file"], r["src"]["line"]))
+        if not i:
+            continue
+        sc = i.get("score") if len(axes) == 3 else None
+        links = item_links(i)
+        gaps = ([] if i["next"] else ["次の一手が無い"]) + ([] if links else ["リンクが無い"])
+        t = {
+            "id": r["src"].get("id"), "title": r["title"], "short": r["title"],
+            "domain": r.get("label") or i["domain"], "file": i["file"], "line": i["line"],
+            "fileurl": (ROOT / i["file"]).resolve().as_uri(),
+            "status": i["state"], "star": bool(i["star"]), "decide": bool(i["decision"]),
+            "due": i["due"].isoformat() if i["due"] else None,
+            "days": (i["due"] - today).days if i["due"] else None,
+            "next": i["next"] or None, "links": links, "related": [], "history": [],
+            "waitingon": [], "gaps": gaps, "why": [r["reason"]], "urgency": r["rank"],
+            "score": sum(sc[0]) if sc else None, "draft": bool(sc and sc[1]),
+            "note": (("案: " if sc[1] else "") + sc[2]) if sc and (sc[1] or sc[2]) else None,
+            "private": r.get("private", False),
+        }
+        for a, v in zip(axes, sc[0] if sc else [None] * 3):
+            t[a["key"]] = v
+        out.append(t)
+    out.sort(key=lambda t: (t["score"] is None, -(t["score"] or 0), t["urgency"]))
+    for n, t in enumerate(out, 1):
+        t["rank"] = n
+    return out
 
 
 WEEKDAYS = "月火水木金土日"

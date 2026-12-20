@@ -1,0 +1,8 @@
+{
+  "note": "My Tasks の点数の3軸の見本。自分の長期の目標から3つ決めて、このファイルを priority-axes.json という名前で置く。backlog 項目の `score: 案 a/b/c · 理由` の3つの数字は、ここの順。",
+  "axes": [
+    {"key": "goal", "label": "Goal", "ask": "長期の目標に近づくか"},
+    {"key": "money", "label": "Money", "ask": "収入を動かすか"},
+    {"key": "ease", "label": "Ease", "ask": "すぐ動かせるか（5 = 今日すぐ）"}
+  ]
+}
