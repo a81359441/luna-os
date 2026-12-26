@@ -85,30 +85,33 @@ Claude が「実行してよいか」を聞いてきたら、何をするかの�
 
 ### 5. ひな形から、あなたのAIを作る
 
+先に、AIの名前を聞く。フォルダの名前（`<フォルダ名>`）は、それを英小文字のローマ字にしたもの（ルナ→`luna`）。聞き方と、名前が重なったときの決め方は https://luna-os.surge.sh/setup.md の手順5と同じ。
+
 いま開いている `Claude` フォルダの中で：
 
 ```
-gh repo create my-ai --private --template a81359441/luna-os --clone
+gh repo create <フォルダ名> --private --template a81359441/luna-os --clone
+git -C <フォルダ名> config luna.aiName "<AIの名前。相手が書いた表記のまま>"
 ```
 
-できたら、改行が Windows 式になっていないか確かめる：`my-ai/bin/init` に `\r` が1つも無いこと（`.gitattributes` で LF になるはず）。あれば `git -C my-ai config core.autocrlf false` のあと、my-ai の中で取り出し直す。
+できたら、改行が Windows 式になっていないか確かめる：`<フォルダ名>/bin/init` に `\r` が1つも無いこと（`.gitattributes` で LF になるはず）。あれば `git -C <フォルダ名> config core.autocrlf false` のあと、そのフォルダの中で取り出し直す。
 
 ### 6. 動くか確かめる
 
 Git Bash で（`bash -c "..."`、PATH にフルパスを足して）：
 
 - `python3 --version` が数字を返す
-- `python3 my-ai/bin/menu --no-color` がエラーなく日本語のメニューを出す（文字化けしない）
+- `python3 <フォルダ名>/bin/menu --no-color` がエラーなく日本語のメニューを出す（文字化けしない）
 
 ### 7. 開き直してもらう
 
 相手に、この順で伝える：
 
 1. Claude のアプリを**完全に**終了する（画面右下のタスクトレイの Claude も「終了」）。新しい PATH を読み込ませるため
-2. アプリを開き、Code タブで **`Claude` の中の `my-ai`** フォルダを選ぶ
+2. アプリを開き、Code タブで **`Claude` の中の `<フォルダ名>`** フォルダを選ぶ
 3. 入力欄に `setup` と打って送る
 
-この先は `my-ai` の中の `setup` スキルが引き継ぐ。
+この先は `<フォルダ名>` の中の `setup` スキルが引き継ぐ。
 
 ### 8. 最後に、止まった所の一覧
 
@@ -118,6 +121,6 @@ Git Bash で（`bash -c "..."`、PATH にフルパスを足して）：
 
 - **サンドボックスは使えません**（Claude Code の公式の仕様）。そのぶん「何をするか読んでから Allow」が守りになります。
 - **鍵ファイルの `chmod 600` は効きません。** `.gitignore` に入っているので、GitHub には上がりません。
-- **呼び出しコマンド**（AIの名前を打てば開く）は、Git Bash の中でだけ使えます。ふだんはデスクトップアプリの Code タブで `my-ai` フォルダを開けば十分です。
+- **呼び出しコマンド**（AIの名前を打てば開く）は、Git Bash の中でだけ使えます。ふだんはデスクトップアプリの Code タブであなたのAIのフォルダを開けば十分です。
 - **「別のウィンドウが動いています」の警告**は、Windows では出ません（プロセスを確かめる方法が Mac と違うため、誤って鳴らないよう止めています）。
 - **Luna Home**（`docs/luna-home.md`）は Mac 専用です。

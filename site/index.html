@@ -150,7 +150,7 @@ footer{font-size:13px;color:var(--ink-3)}
     <div class="txt" id="paste-text">https://luna-os.surge.sh/setup.md を読んで、手順のとおりに、このパソコンに私のAIをセットアップしてください。</div>
     <button type="button" id="copy">コピー</button>
   </div>
-  <p>このあとは、Claude の案内に沿って進めてください。必要なソフトを入れて、<b>my-ai</b> というフォルダを作ります。</p>
+  <p>このあとは、Claude の案内に沿って進めてください。途中でAIの名前を聞かれるので、好きな名前を答えてください。<b>Claude</b> フォルダの中に、その名前のフォルダが作られます。たとえば「ルナ」なら <b>luna</b> です。</p>
   <p>途中で、英語の確認が出ることがあります。Claude の説明を読み、問題がなければ <b>Allow</b> を押してください。分からないときは、押す前に「これは何をしますか？」と聞いてください。</p>
   <figure>
     <div class="win" role="img" aria-label="確認画面の例。Deny と Allow のボタンがある"><div class="talk"><div>GitHub を使うためのソフトを入れます。確認が出たら Allow を押してください。</div><div class="ask t" style="min-height:0"><b>Allow Claude to run this command?</b><div class="btns" style="margin-top:10px"><span>Deny</span><span class="go hit">Allow</span></div></div></div></div>
@@ -158,21 +158,21 @@ footer{font-size:13px;color:var(--ink-3)}
 </section>
 
 <section id="folder">
-  <h2><span class="n">4</span>my-ai フォルダを開く</h2>
+  <h2><span class="n">4</span>AIのフォルダを開く</h2>
   <p>Claude から「アプリを開き直してください」と案内があったら、次の順に進めます。</p>
   <ol>
     <li>アプリを終了します。Mac はメニューの「Claude を終了」、Windows は画面右下の Claude のアイコンから終了します。</li>
     <li>もう一度アプリを開き、<b>Code</b> と <b>Local</b> を選びます。</li>
-    <li>フォルダは <b>Claude</b> の中の <b>my-ai</b> を選びます。</li>
+    <li>フォルダは <b>Claude</b> の中にある、AIの名前のフォルダを選びます（例：<b>luna</b>）。</li>
     <li><code>setup</code> と入力して送ります。</li>
   </ol>
   <figure>
-    <div class="win" role="img" aria-label="Local と my-ai を選び、setup と入力した例"><div class="bar"><i></i><i></i><i></i></div>
-      <div class="main"><div class="ask t">setup</div><div class="row"><span class="pick">Local ▾</span><span class="pick hit">my-ai ▾</span></div></div>
+    <div class="win" role="img" aria-label="Local と luna フォルダを選び、setup と入力した例"><div class="bar"><i></i><i></i><i></i></div>
+      <div class="main"><div class="ask t">setup</div><div class="row"><span class="pick">Local ▾</span><span class="pick hit">luna ▾</span></div></div>
     </div>
   </figure>
-  <p>AIの名前などを聞かれるので、答えていけばセットアップは終わりです。</p>
-  <p><b>次に使うときも、Code で my-ai フォルダを選んでください。</b>別のフォルダを選ぶと、これまでの記録を読めません。</p>
+  <p>あなたの呼び方などを聞かれるので、答えていけばセットアップは終わりです。</p>
+  <p><b>次に使うときも、Code で同じフォルダを選んでください。</b>別のフォルダを選ぶと、これまでの記録を読めません。</p>
 </section>
 
 <section id="chat-code">
@@ -185,12 +185,12 @@ footer{font-size:13px;color:var(--ink-3)}
     </div>
     <figcaption>同じ質問をしたときの例です。</figcaption>
   </figure>
-  <p>Luna OS は、予定や決めたことを my-ai フォルダのファイルに保存します。次に開いたときにそのファイルを読むので、前回の続きから話せます。そのために Code を使います。</p>
+  <p>Luna OS は、予定や決めたことをAIのフォルダのファイルに保存します。次に開いたときにそのファイルを読むので、前回の続きから話せます。そのために Code を使います。</p>
 </section>
 
 <section id="github">
   <h2>GitHub を使う理由</h2>
-  <p>my-ai フォルダの控えを、インターネット上に保存するためです。パソコンが壊れても記録が残り、間違えて書き換えたときは前の状態に戻せます。</p>
+  <p>AIのフォルダの控えを、インターネット上に保存するためです。パソコンが壊れても記録が残り、間違えて書き換えたときは前の状態に戻せます。</p>
   <p>控えは非公開で作られます。個人的な記録が入るので、公開に変えないでください。</p>
 </section>
 
@@ -204,6 +204,7 @@ footer{font-size:13px;color:var(--ink-3)}
   <ul>
     <li><b>Code を押すと、プランの案内が出る：</b>有料プランが必要です。登録したあと、アプリを開き直してください。</li>
     <li><b>「!」で始まる文を入力するように言われた：</b>「!」も含めて、そのまま入力して送ってください。GitHub へのログインなど、自分で操作する必要があるときに使います。</li>
+    <li><b>AIのフォルダの名前を変えたい：</b>Code で <b>Claude</b> フォルダを開き、「https://luna-os.surge.sh/setup.md の「フォルダの名前を変える」のとおりに、my-ai の名前を変えてください」と送ってください。my-ai の部分は、いまのフォルダの名前にします。</li>
     <li><b>途中で止まった：</b>画面のスクリーンショットを撮って、このページを紹介した人に送ってください。</li>
   </ul>
 </section>

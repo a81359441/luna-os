@@ -171,6 +171,8 @@ claude --version
 mkdir -p ~/Claude && cd ~/Claude
 ```
 
+`my-ai` はフォルダの名前です。AIの名前にしたい場合は、2行目と3行目の `my-ai` を `luna` のような英小文字に変えてください。
+
 ```bash
 gh repo create my-ai --private --template a81359441/luna-os --clone
 ```
@@ -179,7 +181,7 @@ gh repo create my-ai --private --template a81359441/luna-os --clone
 cd my-ai
 ```
 
-これで、Mac の「ホーム」フォルダの中の **`Claude` → `my-ai`** というフォルダに、あなたのAIができました。
+これで、Mac の「ホーム」フォルダの中の **`Claude` → `my-ai`**（名前を変えた場合はその名前）というフォルダに、あなたのAIができました。
 
 ---
 
