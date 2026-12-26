@@ -104,7 +104,8 @@ def plan(parent: Path) -> tuple[list[str], dict, list[tuple[Path, Path]], str | 
         link, target = parent / ".claude" / kind, REPO / ".claude" / kind
         if not target.exists():
             continue
-        if link.is_symlink() and link.resolve() == target.resolve():
+        # Windows の junction は is_symlink() が False なので、指す先だけで見る
+        if link.exists() and link.resolve() == target.resolve():
             continue
         if link.exists() or link.is_symlink():
             gaps.append(f"親の .claude/{kind} が別のものとして既にある。中身を確かめて消してから打ち直す")
@@ -112,7 +113,7 @@ def plan(parent: Path) -> tuple[list[str], dict, list[tuple[Path, Path]], str | 
         gaps.append(f"親の .claude/{kind} がこのリポジトリを指していない")
         links.append((link, target))
 
-    rel = os.path.relpath(REPO / "CLAUDE.md", parent)
+    rel = os.path.relpath(REPO / "CLAUDE.md", parent).replace(os.sep, "/")
     cm = parent / "CLAUDE.md"
     add = None
     if f"@{rel}" not in (cm.read_text(encoding="utf-8") if cm.is_file() else ""):
@@ -145,9 +146,20 @@ def main() -> int:
     sp.parent.mkdir(parents=True, exist_ok=True)
     sp.write_text(json.dumps(want, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     for link, target in links:
-        link.symlink_to(os.path.relpath(target, link.parent))
+        if os.name == "nt":  # symlink には管理者か開発者モードが要る。junction なら要らない
+            import _winapi
+            _winapi.CreateJunction(str(target), str(link))
+        else:
+            link.symlink_to(os.path.relpath(target, link.parent))
+    # セットアップ時に置いた「AIのフォルダを選び直して」の案内は、配線したらもう要らない
+    cm = parent / "CLAUDE.md"
+    if cm.is_file():
+        old = cm.read_text(encoding="utf-8")
+        new = re.sub(r"<!-- luna-os:parent-note -->.*?<!-- /luna-os:parent-note -->\n?", "", old, flags=re.S)
+        if new != old:
+            cm.write_text(new, encoding="utf-8", newline="\n")
     if add:
-        with open(parent / "CLAUDE.md", "a", encoding="utf-8") as f:
+        with open(cm, "a", encoding="utf-8", newline="\n") as f:
             f.write(add)
     left = plan(parent)[0]
     for g in left:

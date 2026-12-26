@@ -63,12 +63,12 @@ Windows で `git` が無ければ、相手に https://git-scm.com/downloads/win 
 
 ## 3. gh（GitHub の道具）を入れる
 
-- Windows：`winget install --id GitHub.cli -e --scope user --accept-package-agreements --accept-source-agreements`。入らなければ https://github.com/cli/cli/releases/latest から `windows_amd64.zip` を取り、`%LOCALAPPDATA%\Programs\gh` に展開して、その `bin` をユーザーの PATH に足す。
+- Windows：`winget install --id GitHub.cli -e --scope user --accept-package-agreements --accept-source-agreements`。同じセッションではフルパスで呼ぶ（多くは `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GitHub.cli_Microsoft.Winget.Source_8wekyb3d8bbwe\bin\gh.exe`。`Links` には無いことがある）。入らなければ https://github.com/cli/cli/releases/latest から `windows_amd64.zip` を取り、`%LOCALAPPDATA%\Programs\gh` に展開して、その `bin` をユーザーの PATH に足す。
 - Mac：Homebrew は管理者のパスワードが要るので使わない。https://api.github.com/repos/cli/cli/releases/latest から `macOS_universal.zip` の URL を取り、`~/.local/gh` に展開して、`~/.local/bin/gh` にリンクを作る。`~/.zshrc` に `export PATH="$HOME/.local/bin:$PATH"` が無ければ足す。
 
 ## 4. GitHub にログインする
 
-1. `gh auth login --web -h github.com -p https` を**裏で**走らせ（終わりを待たない）、出力に出る **8文字のコード**（`XXXX-XXXX`）を相手に見せる。
+1. `echo "" | gh auth login --web -h github.com -p https --skip-ssh-key` を**裏で**走らせ（終わりを待たない。出力はファイルに書く）、そこに出る **8文字のコード**（`XXXX-XXXX`）を相手に見せる。
 2. 相手に https://github.com/login/device を開いてもらい、コードを入れて **Authorize** を押してもらう。
 3. `gh auth status` でログインできたか確かめ、`gh auth setup-git` を実行する。
 
@@ -95,7 +95,18 @@ git -C <フォルダ名> config luna.aiName "<AIの名前。相手が書いた�
 - 2行目は、次に開いたとき `setup` スキルが同じ名前を使うための控え。相手に名前を2回聞かずに済む。
 
 - `--private` は外さない。中身はその人の生活の記録になる。
-- Windows では、改行が Windows 式になっていないか確かめる：`<フォルダ名>/bin/init` に `\r` が1つも無いこと（`.gitattributes` で LF になるはず）。あれば `git -C <フォルダ名> config core.autocrlf false` のあと、そのフォルダの中で取り出し直す。
+- Windows では、改行を確かめる：`git -C <フォルダ名> ls-files --eol bin/init` に `w/lf` と出れば正しい（`grep` で `\r` を探すと誤って全行が当たるので使わない）。`w/crlf` のときだけ `git -C <フォルダ名> config core.autocrlf false` のあと、そのフォルダの中で取り出し直す。
+
+### 親の `Claude` フォルダに案内を置く
+
+相手が次に、まちがえて親の `Claude` フォルダを開くことが多い。そこで `Claude/CLAUDE.md` に次を書く。既にファイルがあれば中身は消さず、末尾に足す（同じ印が既にあれば何もしない）。
+
+```
+<!-- luna-os:parent-note -->
+作業フォルダが、このファイルのある `Claude` フォルダそのもののときだけ：ここはAIのフォルダではない。「setup」と言われたり、ふだんの話をされたりしたら、始めずに「Code タブで、`Claude` の中にあるAIの名前のフォルダを選び直してください」と伝える。フォルダの名前を変える手順（https://luna-os.surge.sh/setup.md）は、ここで進めてよい。
+作業フォルダが、この中のAIのフォルダなら、この案内は無視する。
+<!-- /luna-os:parent-note -->
+```
 
 ## 6. 動くか確かめる
 
@@ -106,7 +117,7 @@ git -C <フォルダ名> config luna.aiName "<AIの名前。相手が書いた�
 
 相手に、この順で伝える（`<フォルダ名>` は実際の名前に置き換えて、文章をそのまま見せてよい）：
 
-1. Claude のアプリを**完全に**終了する（Mac はメニューの「Claude を終了」、Windows は画面右下のタスクトレイの Claude も「終了」）。新しい設定を読み込ませるため
+1. Claude のアプリを**完全に**終了する（Mac はメニューの「Claude を終了」、Windows は画面右下の「^」→ Claude のアイコンを右クリック →「終了」。ウィンドウを閉じるだけでは終わらない）。新しい設定を読み込ませるため
 2. アプリを開き、**Code** タブで **Local** と、**`Claude` の中の `<フォルダ名>`** フォルダを選ぶ
 3. 入力欄に `setup` と打って送る
 
@@ -135,5 +146,5 @@ AIの名前そのものを変えることとは別。ここで変わるのは、
 ## 知っておくこと
 
 - **サンドボックスは使わない。** テンプレートは既定でオフ（Windows ではそもそも使えない）。守りは「何をするか読んでから Allow」と、`.claude/settings.json` の拒否リスト。
-- **Luna Home**（ブラウザで見るホーム画面）は Mac 専用で、まだ公開していない。今日は入れない。
+- **Luna Home**（ブラウザで見るホーム画面）は準備中で、まだ公開していない。最初のセットアップでは入れない。
 - **ターミナルから来た人**（`claude` コマンド）にも、この手順はそのまま使える。違いは手順4の回り道が `!` で済むことだけ。

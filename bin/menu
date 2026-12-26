@@ -41,8 +41,10 @@ from pathlib import Path
 # 時計は日本時間に固定する。クラウドのコンテナは UTC で動くので、夜に開いた
 # セッションが「おはようございます」と言い、午後の予定をまだ先のものとして出した。
 # 手元のマシンが既に日本時間なら、ここは何も変えない。
-os.environ.setdefault("TZ", os.environ.get("AI_TZ", "Asia/Tokyo"))
-time.tzset()
+# Windows には tzset が無く、TZ=Asia/Tokyo も読めずに UTC になるので、パソコンの時計をそのまま使う。
+if hasattr(time, "tzset"):
+    os.environ.setdefault("TZ", os.environ.get("AI_TZ", "Asia/Tokyo"))
+    time.tzset()
 
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parent.parent)
 DOMAINS = ROOT / "knowledge" / "domains"

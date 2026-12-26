@@ -12,7 +12,10 @@
 # シェルを解析せず部分一致で見ているため。安全側に倒れるし回避も自明なので、
 # パーサを書くほどの価値はない。
 set -u
-cmd="$(python3 -c 'import sys,json; d=json.load(sys.stdin); ti=d.get("tool_input") or d.get("toolInput") or {}; print(ti.get("command") or "")' 2>/dev/null)"
+input="$(cat)"
+cmd="$(printf '%s' "$input" | python3 -c 'import sys,json; d=json.load(sys.stdin); ti=d.get("tool_input") or d.get("toolInput") or {}; print(ti.get("command") or "")' 2>/dev/null)"
+# Python が動かないときは、届いた JSON をそのまま調べる（守りを黙って外さない）
+python3 -c "" >/dev/null 2>&1 || cmd="$(printf '%s' "$input" | tr '"' ' ')"
 [ -z "$cmd" ] && exit 0
 
 if printf '%s' "$cmd" | grep -qE '(^|[;&|]|\s)git\s+(-C\s+\S+\s+)?add\s+([^;&|]*\s)?(-A\b|--all\b|\.(\s|$)|\./(\s|$)|:/(\s|$))'; then

@@ -31,7 +31,7 @@ grep -rl '{{AI_NAME}}' . --exclude-dir=.git | grep -v -e 'skills/setup/SKILL.md'
 ### 1.5 開いているフォルダと Python を確かめる（黙って。問題があるときだけ話す）
 
 - **開いているフォルダがこのAIのフォルダそのものか。** このファイル（`.claude/skills/setup/SKILL.md`）と `CLAUDE.md` が、今の作業フォルダの直下から見えること。親の `Claude` フォルダを開いていると、決まりもフックも読まれない。そのときは止まって、「アプリの Code タブで、`Claude` の中の `<フォルダ名>` フォルダを選び直してください」と伝える（`<フォルダ名>` は、このファイルが入っているフォルダの名前。場所：Mac は `/Users/<名前>/Claude/`、Windows は `C:\Users\<名前>\Claude\` の中）。
-- **Python が本物か（Windows）。** `python3 --version` が数字を返すこと。何も返さない、Microsoft Store が開く、`exit 49` で終わるなら、それは Store の入口だけの偽物。`https://luna-os.surge.sh/setup.md` の「Python を入れる」の手順で入れ直してから続ける。
+- **Python が本物か（Windows）。** `python3 --version` が数字を返すこと。何も返さない、Microsoft Store が開く、`exit 49` で終わるなら、それは Store の入口だけの偽物。まず `%LOCALAPPDATA%\Programs\Python\Python312\python3.exe` があるか見る。**あれば入れ直さない。** アプリが古い設定のまま動いているだけなので、アプリを完全に終了（画面右下の「^」→ Claude を右クリック → 終了）して開き直してもらう。無いときだけ、`https://luna-os.surge.sh/setup.md` の「Python を入れる」の手順で入れる。
 - **日本語が文字化けしないか（Windows）。** `.claude/settings.json` の `env` に `PYTHONUTF8=1` が入っているので、ふつうは大丈夫。`python3 bin/menu --no-color` の日本語が化けるなら `setx PYTHONUTF8 1` のあと、アプリを完全に終了して開き直してもらう。
 
 ### 2. あいさつして、2つだけ聞く（順に）

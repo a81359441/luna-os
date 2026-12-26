@@ -80,6 +80,11 @@ footer{font-size:13px;color:var(--ink-3)}
 .btns{display:flex;gap:8px;justify-content:flex-end}
 .btns span{border:1px solid #D9D5C9;border-radius:8px;padding:4px 14px}
 .btns .go{background:#2B2A27;color:#fff;border-color:#2B2A27}
+.tray{padding:14px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;background:#EEF1F5}
+.pop{background:#fff;border:1px solid #D5D9E0;border-radius:8px;padding:8px 14px;display:flex;flex-direction:column;gap:6px;margin-right:52px}
+.pop .hit{padding:0 6px}
+.task{display:flex;align-items:center;gap:9px}
+.ic{padding:2px 8px;font-size:12px;background:#fff;border-radius:6px}
 @media (max-width:560px){.two{grid-template-columns:1fr}.app{grid-template-columns:136px minmax(0,1fr)}.side{padding:10px 6px}.tabs{font-size:10px}.tabs span{padding:3px 4px}.tabs .hit{outline-width:2px;outline-offset:0}.main{padding:12px 10px}}
 </style>
 </head>
@@ -161,11 +166,15 @@ footer{font-size:13px;color:var(--ink-3)}
   <h2><span class="n">4</span>AIのフォルダを開く</h2>
   <p>Claude から「アプリを開き直してください」と案内があったら、次の順に進めます。</p>
   <ol>
-    <li>アプリを終了します。Mac はメニューの「Claude を終了」、Windows は画面右下の Claude のアイコンから終了します。</li>
+    <li>アプリを終了します。Mac はメニューの「Claude を終了」、Windows は画面右下の「^」を押し、Claude のアイコンを右クリックして終了します。</li>
     <li>もう一度アプリを開き、<b>Code</b> と <b>Local</b> を選びます。</li>
     <li>フォルダは <b>Claude</b> の中にある、AIの名前のフォルダを選びます（例：<b>luna</b>）。</li>
     <li><code>setup</code> と入力して送ります。</li>
   </ol>
+  <figure>
+    <div class="win" role="img" aria-label="Windows の画面右下の例。上向きの矢印を押し、Claude のアイコンを右クリックして終了を選ぶ"><div class="tray"><div class="pop"><span>Claude を開く</span><span class="hit">終了</span></div><div class="task"><span class="no">1</span><span class="hit ic">^</span><span class="no">2</span><span class="hit ic">Claude</span><span class="ic">10:30</span></div></div></div>
+    <figcaption>Windows の画面右下の例です。ウィンドウを閉じるだけでは、アプリは終了しません。</figcaption>
+  </figure>
   <figure>
     <div class="win" role="img" aria-label="Local と luna フォルダを選び、setup と入力した例"><div class="bar"><i></i><i></i><i></i></div>
       <div class="main"><div class="ask t">setup</div><div class="row"><span class="pick">Local ▾</span><span class="pick hit">luna ▾</span></div></div>
