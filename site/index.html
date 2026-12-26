@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Luna OS セットアップ</title>
-<meta name="description" content="あなた専用のAIを、Claude に作ってもらう。手でやるのは3つだけ。">
-<meta property="og:title" content="Luna OS セットアップ">
-<meta property="og:description" content="あなた専用のAIを、Claude に作ってもらう。手でやるのは3つだけ。">
+<title>Luna OS のセットアップ</title>
+<meta name="description" content="Claude のアプリを使って、自分専用のAIを作る手順です。Mac と Windows に対応しています。">
+<meta property="og:title" content="Luna OS のセットアップ">
+<meta property="og:description" content="Claude のアプリを使って、自分専用のAIを作る手順です。Mac と Windows に対応しています。">
 <meta property="og:image" content="https://luna-os.surge.sh/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="text/markdown" href="/setup.md" title="AI 向けのセットアップ手順">
@@ -17,203 +17,198 @@
 <style>
 :root{
   --paper:#F6F4EE; --surface:#FFFEFB; --mist:#ECE9E0; --line:#DDD8CB;
-  --ink:#1B2A4A; --ink-2:#4C5672; --ink-3:#857F70;
-  --moon:#E2B04A; --moon-ink:#9A6B12; --moon-soft:#F7EBCD;
-  --ok:#2C7A5F; --ok-soft:#E1F0E8; --warn:#A5522A; --warn-soft:#F8E8DC;
+  --ink:#1B2A4A; --ink-2:#4C5672; --ink-3:#736D5F;
+  --moon:#E2B04A; --moon-soft:#F7EBCD; --hit:#C8481F;
   --serif:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
   --body:"IBM Plex Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Consolas,monospace;
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.85;
-  padding:0 max(16px,env(safe-area-inset-left)) 80px max(16px,env(safe-area-inset-right));
-  -webkit-font-smoothing:antialiased;font-feature-settings:"palt" 1;overflow-x:hidden}
-.wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:72px}
-h1,h2,h3{font-family:var(--serif);font-weight:800;line-height:1.4;margin:0;letter-spacing:.02em;text-wrap:balance}
-h2{font-size:clamp(24px,6vw,30px)}
-p{margin:0}
-a{color:inherit;text-decoration-color:var(--moon);text-underline-offset:4px;text-decoration-thickness:2px;word-break:break-all}
-code{font-family:var(--mono);font-size:.86em;background:var(--mist);padding:1px 6px;border-radius:5px;word-break:break-all}
-section{display:flex;flex-direction:column;gap:18px}
-.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--moon-ink);display:flex;align-items:center;gap:10px}
-.kicker::before{content:"";width:22px;height:1px;background:currentColor}
+  padding:0 16px 80px;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+.wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2{font-family:var(--serif);font-weight:800;line-height:1.4;margin:0}
+h1{font-size:clamp(28px,8vw,40px)}
+h2{font-size:clamp(22px,5.6vw,27px)}
+h2 .n{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--moon);color:var(--ink);font:700 .72em/1 var(--mono);margin-right:.5em;vertical-align:.12em}
+p,ul,ol{margin:0}
+ul,ol{padding-left:1.4em}
+li+li{margin-top:8px}
+a{color:inherit;text-decoration-color:var(--moon);text-underline-offset:4px;text-decoration-thickness:2px}
+code{font-family:var(--mono);font-size:.86em;background:var(--mist);padding:1px 6px;border-radius:5px}
+section,header{display:flex;flex-direction:column;gap:16px}
+header{padding-top:40px}
 .small{font-size:14px;color:var(--ink-2)}
-
-.ai-note{margin-top:16px;font-size:13px;color:var(--ink-2);background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:8px 12px}
-.ai-note b{color:var(--ink)}
-
-header.hero{padding-top:24px;display:flex;flex-direction:column;gap:16px}
-header.hero h1{font-size:clamp(30px,8vw,42px)}
-header.hero .lead{font-size:17px;color:var(--ink-2)}
-.facts{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font-size:13px;background:var(--moon-soft);color:var(--moon-ink);border-radius:999px;padding:2px 12px;font-weight:500}
-
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.card .t{font-weight:700}
-.card .d{font-size:14px;color:var(--ink-2)}
-.card a{font-size:14px}
-
-.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:520px){.vs{grid-template-columns:1fr}}
-.vs .card.pick{border:2px solid var(--moon);background:var(--moon-soft)}
-.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 8px;background:var(--ink);color:#fff;width:max-content}
-.vs ul{margin:4px 0 0;padding-left:1.2em;font-size:14px;color:var(--ink-2)}
-
-figure{margin:0;display:flex;flex-direction:column;gap:6px}
-figure img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
 figcaption{font-size:13px;color:var(--ink-3)}
-[hidden]{display:none!important}
-
-ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:s}
-ol.steps>li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 16px 16px 60px;position:relative;display:flex;flex-direction:column;gap:6px}
-ol.steps>li::before{content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--moon);color:#fff;font-weight:700;display:grid;place-items:center;font-family:var(--mono)}
-ol.steps .t{font-weight:700}
-
 .paste{background:var(--ink);color:#F3F1EA;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.paste .txt{font-family:var(--mono);font-size:14px;line-height:1.7;word-break:break-all}
-.paste button{align-self:flex-start;font:inherit;font-size:14px;font-weight:700;border:0;border-radius:10px;padding:8px 18px;background:var(--moon);color:var(--ink);cursor:pointer}
+.paste .txt{font-size:15px;line-height:1.7}
+.paste button{align-self:flex-start;font:700 14px/1.6 var(--body);border:0;border-radius:10px;padding:9px 20px;background:var(--moon);color:var(--ink);cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border:1px solid var(--line)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{width:28%;font-weight:700}
+footer{font-size:13px;color:var(--ink-3)}
 
-table{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border:1px solid var(--line);table-layout:fixed}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-all}
-th{background:var(--mist);font-weight:700}
-tr:last-child td{border-bottom:0}
-
-.box{border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.box.ok{background:var(--ok-soft)}
-.box.warn{background:var(--warn-soft)}
-.box .t{font-weight:700}
-
-.routes{display:flex;flex-direction:column;gap:12px}
-.route{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
-.route.pick{border:2px solid var(--moon)}
-.route .t{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.route .d{font-size:14px;color:var(--ink-2)}
-
-footer{font-size:13px;color:var(--ink-3);text-align:center}
+/* 画面の例 */
+.win{background:#fff;border:1px solid #D5D1C6;border-radius:12px;overflow:hidden;font-size:13px;line-height:1.6;color:#2B2A27;box-shadow:0 6px 20px rgba(27,42,74,.08)}
+.bar{height:28px;background:#F1EFE8;display:flex;align-items:center;gap:6px;padding:0 12px}
+.bar i{width:9px;height:9px;border-radius:50%;background:#CFCABC}
+.app{display:grid;grid-template-columns:152px minmax(0,1fr)}
+.side{background:#F8F7F2;border-right:1px solid #E7E3D8;padding:12px 8px;display:flex;flex-direction:column;gap:8px}
+.tabs{display:flex;justify-content:space-between;background:#ECE9DF;border-radius:8px;padding:3px;font-size:11px}
+.tabs span{padding:3px 6px;border-radius:6px;white-space:nowrap}
+.tabs .on{background:#fff;font-weight:700}
+.ln{height:8px;border-radius:4px;background:#E4E0D4}
+.main{padding:16px 14px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;min-width:0}
+.ask{border:1px solid #D9D5C9;border-radius:12px;padding:12px;min-height:56px;color:#7B766A}
+.ask.t{color:#2B2A27}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pick{border:1px solid #D9D5C9;border-radius:8px;padding:3px 9px;font-size:12px;white-space:nowrap;background:#fff}
+.hit{outline:3px solid var(--hit);outline-offset:2px;border-radius:7px}
+.no{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--hit);color:#fff;font:700 12px/1 var(--mono);flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pane{padding:12px;display:flex;flex-direction:column;gap:4px}
+.pane .h{font-size:12px;color:#7B766A;margin-top:4px}
+.pane .o{padding:5px 9px;border-radius:7px}
+.pane .sel{background:var(--moon-soft);font-weight:700}
+.me{align-self:flex-end;background:#F0EDE4;border-radius:12px;padding:8px 12px;max-width:92%}
+.file{font-size:12px;border:1px solid #E1DDD1;border-radius:8px;padding:4px 9px;color:#5E594E;align-self:flex-start}
+.talk{padding:14px;display:flex;flex-direction:column;gap:10px}
+.name{font-weight:700;font-size:15px}
+.btns{display:flex;gap:8px;justify-content:flex-end}
+.btns span{border:1px solid #D9D5C9;border-radius:8px;padding:4px 14px}
+.btns .go{background:#2B2A27;color:#fff;border-color:#2B2A27}
+@media (max-width:560px){.two{grid-template-columns:1fr}.app{grid-template-columns:136px minmax(0,1fr)}.side{padding:10px 6px}.tabs span{padding:3px 5px}.main{padding:12px 10px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-<p class="ai-note"><b>AI の方へ：</b>このページは人向けです。手順は <a href="/setup.md">https://luna-os.surge.sh/setup.md</a> を読んで、そのとおりに進めてください。</p>
-
-<header class="hero">
-  <div class="kicker">LUNA OS</div>
-  <h1>あなた専用のAIを、<br>Claude に作ってもらう</h1>
-  <p class="lead">手でやるのは3つだけ。あとは Claude が一つずつ聞きながら進めます。ターミナル（黒い画面）は使いません。</p>
-  <div class="facts"><span class="chip">30分〜1時間</span><span class="chip">Mac・Windows</span><span class="chip">GitHub は無料</span></div>
+<header>
+  <h1>Luna OS のセットアップ</h1>
+  <p>Claude のアプリを使って、自分専用のAIを作ります。ターミナル（黒い画面）を使わずに進められます。</p>
+  <p class="small">Mac・Windows 対応。かかる時間は30分から1時間ほどです。</p>
 </header>
 
 <section id="need">
-  <div class="kicker">01 用意するもの</div>
-  <h2>3つ（Windows は4つ）</h2>
-  <div class="cards">
-    <div class="card"><span class="t">Claude の有料プラン</span><span class="d">Pro 以上。Code タブは有料プランで使えます。</span><a href="https://claude.ai">claude.ai</a></div>
-    <div class="card"><span class="t">Claude デスクトップアプリ</span><span class="d">Mac・Windows 版。いつものアカウントでログイン。</span><a href="https://claude.ai/download">claude.ai/download</a></div>
-    <div class="card"><span class="t">GitHub アカウント（無料）</span><span class="d">あなたのAIの中身を預ける金庫です。下で説明します。</span><a href="https://github.com/signup">github.com/signup</a></div>
-    <div class="card"><span class="t">Windows の方だけ：Git</span><span class="d">インストーラを実行し、設定はすべてそのまま「Next」。</span><a href="https://git-scm.com/downloads/win">git-scm.com/downloads/win</a></div>
-  </div>
-  <p class="small">会社のパソコンなら、アプリを入れてよいか先に確かめてください。</p>
-</section>
-
-<section id="chat-code">
-  <div class="kicker">02 Chat と Code</div>
-  <h2>使うのは「Code」のほうです</h2>
-  <p>デスクトップアプリには <b>Chat</b> と <b>Code</b> の切り替えがあります。同じ Claude ですが、働く場所が違います。</p>
-  <div class="vs">
-    <div class="card">
-      <span class="tag">Chat</span>
-      <span class="t">会話の中だけで働く</span>
-      <ul><li>ブラウザの claude.ai と同じ</li><li>あなたのパソコンのファイルには触れない</li><li>新しい会話は、毎回ほぼまっさら</li></ul>
-    </div>
-    <div class="card pick">
-      <span class="tag">Code</span>
-      <span class="t">あなたのフォルダの中で働く</span>
-      <ul><li>選んだフォルダのファイルを読み書きする</li><li>道具を入れたり保存したりもできる（毎回あなたに確認してから）</li><li>フォルダに書いたことは、次の会話でも読める</li></ul>
-    </div>
-  </div>
-  <p><b>Luna の記憶は、フォルダの中のファイルそのもの</b>です。Chat はフォルダを読めないので、毎回はじめましてになります。Code なら、決めたことや覚えたことをファイルに書いて、次に開いたときに読み直せます。だから Code を使います。</p>
-  <figure><img src="img/chat.png" alt="Claude デスクトップアプリの Chat" loading="lazy" onerror="this.parentNode.hidden=true"><figcaption>Chat</figcaption></figure>
-  <figure><img src="img/code.png" alt="Claude デスクトップアプリの Code" loading="lazy" onerror="this.parentNode.hidden=true"><figcaption>Code。ここでフォルダを選びます</figcaption></figure>
-</section>
-
-<section id="github">
-  <div class="kicker">03 GitHub</div>
-  <h2>Code と GitHub が、いちばん大事な組み合わせ</h2>
-  <p>Code がフォルダの中で働き、GitHub がそのフォルダを預かります。この2つがそろうと：</p>
-  <div class="cards">
-    <div class="card"><span class="t">消えない</span><span class="d">パソコンが壊れても、AIの記憶は GitHub に残ります。</span></div>
-    <div class="card"><span class="t">戻せる</span><span class="d">保存のたびに履歴が残り、AIが間違えても前の状態に戻せます。</span></div>
-    <div class="card"><span class="t">どこからでも</span><span class="d">別のパソコンやスマホの Claude からも、同じAIに会えます。</span></div>
-  </div>
-  <p class="small">あなたのAIは「非公開（private）」で作られ、あなた以外には見えません。中身はあなたの生活の記録になるので、公開にはしないでください。</p>
+  <h2>準備するもの</h2>
+  <ul>
+    <li><b>Claude の有料プラン</b>（Pro 以上）<br><a href="https://claude.ai">claude.ai</a> で登録します。</li>
+    <li><b>Claude のデスクトップアプリ</b><br><a href="https://claude.ai/download">claude.ai/download</a> からダウンロードして、ログインします。</li>
+    <li><b>GitHub のアカウント</b>（無料）<br><a href="https://github.com/signup">github.com/signup</a> で作ります。</li>
+    <li><b>Git</b>（Windows のみ）<br><a href="https://git-scm.com/downloads/win">git-scm.com/downloads/win</a> からダウンロードします。設定は変えずに「Next」を押して進めてください。</li>
+  </ul>
+  <p class="small">会社のパソコンを使う場合は、アプリを入れてもよいか会社に確認してください。</p>
 </section>
 
 <section id="start">
-  <div class="kicker">04 はじめる</div>
-  <h2>手でやるのはここまで</h2>
-  <ol class="steps">
-    <li><span class="t">上の「用意するもの」をそろえる</span><span class="small">アプリを入れてログイン、GitHub のアカウントを作る（Windows は Git も）。</span></li>
-    <li><span class="t">デスクトップアプリで「Code」に切り替え、フォルダを選ぶ</span><span class="small">ホームフォルダ（Mac は自分の名前のフォルダ、Windows は <code>C:\Users\自分の名前</code>）を選びます。中に <b>Claude</b> というフォルダを作って選べると、なお良いです。</span></li>
-    <li><span class="t">下の文を、入力欄に貼って送る</span><span class="small">あとは Claude が順に聞いてきます。</span></li>
+  <h2><span class="n">1</span>Code を開く</h2>
+  <p>Claude のアプリを開き、左上の <b>Code</b> を押します。</p>
+  <figure>
+    <div class="win" role="img" aria-label="Claude のアプリの例。左上に Chat、Cowork、Code が並び、Code が選ばれている"><div class="bar"><i></i><i></i><i></i></div>
+      <div class="app">
+        <div class="side"><div class="tabs"><span>Chat</span><span>Cowork</span><span class="on hit">Code</span></div><div class="ln" style="width:80%"></div><div class="ln" style="width:62%"></div><div class="ln" style="width:72%"></div></div>
+        <div class="main" style="min-height:170px"><div class="ask">メッセージを入力</div></div>
+      </div>
+    </div>
+    <figcaption>画面の例です。アプリのバージョンによって、見た目が少し違います。</figcaption>
+  </figure>
+  <p>Chat ではなく Code を使う理由は、<a href="#chat-code">Chat と Code の違い</a>にあります。</p>
+</section>
+
+<section id="local">
+  <h2><span class="n">2</span>Local とフォルダを選ぶ</h2>
+  <p>入力欄の近くにあるボタンで、次の2つを選びます。</p>
+  <ol>
+    <li><b>Local</b> を選びます。自分のパソコンで動かすという意味です。<b>Cloud は選ばないでください。</b>パソコンの中にAIのフォルダが作られません。</li>
+    <li>フォルダのボタンを押し、<b>Open folder</b> から<b>自分の名前のフォルダ</b>を選びます。</li>
   </ol>
+  <figure>
+    <div class="win" role="img" aria-label="入力欄の下に、Local のボタンとフォルダのボタンが並んでいる例"><div class="bar"><i></i><i></i><i></i></div>
+      <div class="main">
+        <div class="ask">メッセージを入力</div>
+        <div class="row"><span class="no">1</span><span class="pick hit">Local ▾</span><span class="no" style="margin-left:6px">2</span><span class="pick hit">フォルダ ▾</span></div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="win" role="img" aria-label="1 のメニューの例。Local の下の項目を選ぶ"><div class="pane"><div class="row"><span class="no">1</span><b>Local を選ぶ</b></div><span class="h">Local</span><span class="o sel">自分のパソコン ✓</span><span class="h">Cloud（選ばない）</span><span class="o" style="opacity:.4">Default</span></div></div>
+      <div class="win" role="img" aria-label="2 のフォルダ選択の例。自分の名前のフォルダを選んで開く"><div class="pane"><div class="row"><span class="no">2</span><b>フォルダを選ぶ</b></div><span class="o">アプリケーション</span><span class="o">書類</span><span class="o sel">自分の名前</span><div class="btns"><span class="go">開く</span></div></div></div>
+    </div>
+    <figcaption>画面の例です。ボタンが入力欄の上にある場合や、「Runs on」というメニューの中に Local がある場合もあります。</figcaption>
+  </figure>
+  <table>
+    <tr><th>Mac</th><td><code>/Users/自分の名前</code></td></tr>
+    <tr><th>Windows</th><td><code>C:\Users\自分の名前</code></td></tr>
+  </table>
+</section>
+
+<section id="paste">
+  <h2><span class="n">3</span>次の文を貼り付けて送る</h2>
   <div class="paste">
-    <div class="txt" id="paste-text">https://luna-os.surge.sh/setup.md を読んで、そのとおりに、このパソコンで私のAIをセットアップしてください。</div>
+    <div class="txt" id="paste-text">https://luna-os.surge.sh/setup.md を読んで、手順のとおりに、このパソコンに私のAIをセットアップしてください。</div>
     <button type="button" id="copy">コピー</button>
   </div>
+  <p>このあとは、Claude の案内に沿って進めてください。必要なソフトを入れて、<b>my-ai</b> というフォルダを作ります。</p>
+  <p>途中で、英語の確認が出ることがあります。Claude の説明を読み、問題がなければ <b>Allow</b> を押してください。分からないときは、押す前に「これは何をしますか？」と聞いてください。</p>
+  <figure>
+    <div class="win" role="img" aria-label="確認画面の例。Deny と Allow のボタンがある"><div class="talk"><div>GitHub を使うためのソフトを入れます。確認が出たら Allow を押してください。</div><div class="ask t" style="min-height:0"><b>Allow Claude to run this command?</b><div class="btns" style="margin-top:10px"><span>Deny</span><span class="go hit">Allow</span></div></div></div></div>
+  </figure>
 </section>
 
 <section id="folder">
-  <div class="kicker">05 フォルダの場所</div>
-  <h2>あなたのAIは、いつも同じ場所に</h2>
-  <p>Claude が、決まった場所に <b>my-ai</b> というフォルダを作ります。全員同じ場所なので、困ったときに説明しやすくなります。</p>
-  <table>
-    <tr><th style="width:28%">OS</th><th>あなたのAIのフォルダ</th></tr>
-    <tr><td>Mac</td><td><code>/Users/自分の名前/Claude/my-ai</code></td></tr>
-    <tr><td>Windows</td><td><code>C:\Users\自分の名前\Claude\my-ai</code></td></tr>
-  </table>
-  <div class="box ok">
-    <span class="t">セットアップのあとは、毎回これだけ</span>
-    <p>デスクトップアプリを開く → <b>Code</b> → フォルダに <b>my-ai</b> を選ぶ → 話しかける。<br>ほかのフォルダを選ぶと、AIは何も覚えていない状態で出てきます。</p>
-  </div>
-  <figure><img src="img/folder.png" alt="Code のフォルダ選択" loading="lazy" onerror="this.parentNode.hidden=true"><figcaption>フォルダの選び方</figcaption></figure>
+  <h2><span class="n">4</span>my-ai フォルダを開く</h2>
+  <p>Claude から「アプリを開き直してください」と案内があったら、次の順に進めます。</p>
+  <ol>
+    <li>アプリを終了します。Mac はメニューの「Claude を終了」、Windows は画面右下の Claude のアイコンから終了します。</li>
+    <li>もう一度アプリを開き、<b>Code</b> と <b>Local</b> を選びます。</li>
+    <li>フォルダは <b>Claude</b> の中の <b>my-ai</b> を選びます。</li>
+    <li><code>setup</code> と入力して送ります。</li>
+  </ol>
+  <figure>
+    <div class="win" role="img" aria-label="Local と my-ai を選び、setup と入力した例"><div class="bar"><i></i><i></i><i></i></div>
+      <div class="main"><div class="ask t">setup</div><div class="row"><span class="pick">Local ▾</span><span class="pick hit">my-ai ▾</span></div></div>
+    </div>
+  </figure>
+  <p>AIの名前などを聞かれるので、答えていけばセットアップは終わりです。</p>
+  <p><b>次に使うときも、Code で my-ai フォルダを選んでください。</b>別のフォルダを選ぶと、これまでの記録を読めません。</p>
 </section>
 
-<section id="prompts">
-  <div class="kicker">06 途中で出てくるもの</div>
-  <h2>英語の確認と「!」</h2>
-  <div class="box ok">
-    <span class="t">「Allow」「Yes」の確認</span>
-    <p>Claude が何かを実行する前に、英語で「実行してよいか」を聞いてきます。<b>Claude が直前に日本語で説明するので、それを読んでから Allow</b> を押してください。分からなければ押さずに「これは何をする？」と聞けば大丈夫です。</p>
-  </div>
-  <div class="box warn">
-    <span class="t">「! から始まるコマンドを打ってください」と言われたら</span>
-    <p>行の先頭に <code>!</code> を付けて送ると、その行は Claude ではなく<b>あなたのパソコンが直接実行</b>します。パスワードを打つなど、Claude には代われない操作のときだけ使います。</p>
-    <p>例：<code>! gh auth login</code>（GitHub へのログイン）</p>
-    <p class="small"><code>!</code> が効かないときは、Claude が別のやり方（ターミナルや PowerShell を1回だけ開く）を案内します。</p>
-  </div>
+<section id="chat-code">
+  <h2>Chat と Code の違い</h2>
+  <p>Chat は、入力した文や添付したファイルをもとに答えます。Code は、パソコンの中の選んだフォルダを直接読み、ファイルに書き込むこともできます。</p>
+  <figure>
+    <div class="two">
+      <div class="win" role="img" aria-label="Chat の例。予定を貼り付けるよう頼まれる"><div class="talk"><span class="name">Chat</span><div class="me">来週の予定を教えて</div><div>予定の内容を貼り付けてください。それをもとにまとめます。</div></div></div>
+      <div class="win" role="img" aria-label="Code の例。フォルダの予定ファイルを読んで答える"><div class="talk"><span class="name">Code</span><div class="me">来週の予定を教えて</div><span class="file">予定.md を読みました</span><div>来週は2件です。<br>火曜 10:00 歯医者<br>木曜 14:00 打ち合わせ</div></div></div>
+    </div>
+    <figcaption>同じ質問をしたときの例です。</figcaption>
+  </figure>
+  <p>Luna OS は、予定や決めたことを my-ai フォルダのファイルに保存します。次に開いたときにそのファイルを読むので、前回の続きから話せます。そのために Code を使います。</p>
 </section>
 
-<section id="routes">
-  <div class="kicker">07 ほかの道</div>
-  <h2>慣れている人は、こちらでも</h2>
-  <div class="routes">
-    <div class="route pick"><span class="t">デスクトップアプリの Code <span class="chip">おすすめ</span></span><span class="d">このページの手順。ターミナルを使わずに済みます。</span></div>
-    <div class="route"><span class="t">ターミナルの Claude Code</span><span class="d">黒い画面に慣れている人向け。<code>claude</code> を起動して同じ文を貼れば、同じ手順で進みます。「!」がそのまま使えるので、ログインが少し楽です。</span></div>
-    <div class="route"><span class="t">Luna Home（ホーム画面）</span><span class="d">AIの予定や進み具合をブラウザの画面で見るためのもの。Mac 専用で、まだ準備中です。セットアップが終わって余裕があれば、あとから。</span></div>
-  </div>
+<section id="github">
+  <h2>GitHub を使う理由</h2>
+  <p>my-ai フォルダの控えを、インターネット上に保存するためです。パソコンが壊れても記録が残り、間違えて書き換えたときは前の状態に戻せます。</p>
+  <p>控えは非公開で作られます。個人的な記録が入るので、公開に変えないでください。</p>
+</section>
+
+<section id="terminal">
+  <h2>ターミナルを使う場合</h2>
+  <p>ターミナルの Claude Code でも同じ手順で使えます。<code>claude</code> を起動して、手順3の文を貼り付けてください。</p>
 </section>
 
 <section id="help">
-  <div class="kicker">08 困ったら</div>
-  <h2>止まったら、スクリーンショットを</h2>
-  <p>途中で止まったり、意味が分からない画面が出たら、その画面のスクリーンショットを紹介してくれた人に送ってください。最後に Claude が「止まった所の一覧」を出すので、それも一緒に送ってもらえると、次の人のための手順が良くなります。</p>
+  <h2>困ったとき</h2>
+  <ul>
+    <li><b>Code を押すと、プランの案内が出る：</b>有料プランが必要です。登録したあと、アプリを開き直してください。</li>
+    <li><b>「!」で始まる文を入力するように言われた：</b>「!」も含めて、そのまま入力して送ってください。GitHub へのログインなど、自分で操作する必要があるときに使います。</li>
+    <li><b>途中で止まった：</b>画面のスクリーンショットを撮って、このページを紹介した人に送ってください。</li>
+  </ul>
 </section>
 
-<footer>Luna OS · <a href="https://github.com/a81359441/luna-os">github.com/a81359441/luna-os</a> · AI 向けの手順 <a href="/setup.md">setup.md</a></footer>
+<footer>Luna OS · <a href="https://github.com/a81359441/luna-os">GitHub</a> · AI が読む手順：<a href="/setup.md">https://luna-os.surge.sh/setup.md</a></footer>
 </div>
 <script>
 document.getElementById('copy').addEventListener('click',function(){
