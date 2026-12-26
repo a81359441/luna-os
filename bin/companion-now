@@ -48,7 +48,7 @@ def init(seam: Path, companion: str):
         text = src.read_text()
         for k, v in subs.items():
             text = text.replace(k, v)
-        (seam / src.name).write_text(text)
+        (seam / src.name).write_text(text, encoding="utf-8", newline="\n")
     git(seam, "init", "-q", "-b", "main")
     git(seam, "add", ".")
     git(seam, "commit", "-q", "-m", f"つなぎ目を開く（{companion} と {ai_name()}）")
@@ -121,7 +121,7 @@ def main():
         print(text, end="")
         return
     git(seam, "pull", "-q", "--ff-only", check=False)
-    now.write_text(text)
+    now.write_text(text, encoding="utf-8", newline="\n")
     git(seam, "add", "feed/now.md")
     if git(seam, "diff", "--cached", "--quiet", check=False).returncode == 0:
         print("now.md は変わっていません")

@@ -6,7 +6,7 @@
                            .claude/settings.local.json に足す。本人が同意してから。
 
 足すだけで、消さない。既にある許可はそのまま残る。settings.local.json は
-この Mac だけの個人設定で、git には入らない。
+このパソコンだけの個人設定で、git には入らない。
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PRESET = ROOT / ".claude" / "permissions-preset.json"
 LOCAL = ROOT / ".claude" / "settings.local.json"
 SCOPES = [
-    (Path.home() / ".claude" / "settings.json", "この Mac 全体"),
+    (Path.home() / ".claude" / "settings.json", "このパソコン全体"),
     (ROOT / ".claude" / "settings.json", "このフォルダ（共有）"),
     (LOCAL, "このフォルダ（あなた専用）"),
 ]
@@ -68,7 +68,7 @@ def apply() -> None:
             if r not in cur:
                 cur.append(r)
                 added += 1
-    LOCAL.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    LOCAL.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"おすすめの設定を入れました（{added}件追加）。次の起動から効きます。")
 
 

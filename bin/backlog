@@ -154,8 +154,8 @@ def cmd_archive(args: list[str]) -> int:
             "# Backlog Archive", "",
             "終わった項目の置き場（bin/backlog archive が移す）。ブリーフもセッションも読まない。履歴を引くときだけ開く。", ""]
         new = head[:4] + [f"## {today.isoformat()} に移した分", ""] + block + head[4:]
-        arc.write_text("\n".join(new).rstrip() + "\n", encoding="utf-8")
-        f.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8")
+        arc.write_text("\n".join(new).rstrip() + "\n", encoding="utf-8", newline="\n")
+        f.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8", newline="\n")
     if not apply and total:
         print("（見ただけ。移すなら --apply）")
     return 0

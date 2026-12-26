@@ -1,0 +1,7 @@
+# Luna OS
+
+> 自分専用のAI（Claude Code 用のテンプレート）を、Claude がセットアップする。
+
+- [セットアップ手順（AI が読んで実行する）](https://luna-os.surge.sh/setup.md)
+- [人向けのガイド](https://luna-os.surge.sh/)
+- [テンプレートのリポジトリ](https://github.com/a81359441/luna-os)

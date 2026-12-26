@@ -592,14 +592,14 @@ def skill_usage(today: date) -> tuple[list[str], int]:
             cache[f.name] = [f.stat().st_mtime, sorted(found.get(f.name, ()))]
         try:
             cache_path.parent.mkdir(parents=True, exist_ok=True)
-            cache_path.write_text(json.dumps(cache), encoding="utf-8")
+            cache_path.write_text(json.dumps(cache), encoding="utf-8", newline="\n")
         except OSError:
             pass
     # 捨てるのは期間から外れたものだけ。消されただけのファイルの記録は残す。
     ledger = {k: v for k, v in cache.items() if v and v[0] and v[0] >= cutoff}
     if len(ledger) != len(cache):
         try:
-            cache_path.write_text(json.dumps(ledger), encoding="utf-8")
+            cache_path.write_text(json.dumps(ledger), encoding="utf-8", newline="\n")
         except OSError:
             pass
     if not ledger:

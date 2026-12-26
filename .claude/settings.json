@@ -1,4 +1,7 @@
 {
+  "env": {
+    "PYTHONUTF8": "1"
+  },
   "idleCompaction": false,
   "permissions": {
     "allow": [

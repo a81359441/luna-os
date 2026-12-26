@@ -500,7 +500,7 @@ def cal_rows(days: int = 8, refresh: bool = False) -> list[dict]:
         ).stdout.strip()
         rows = json.loads(raw)
         CACHE.mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+        cache.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8", newline="\n")
         return rows
     except Exception:
         pass
@@ -754,7 +754,7 @@ def sent_nudge(refresh: bool = False) -> str | None:
             "`python3 bin/sent-check` を見て片付けてください。") if n else ""
     try:
         SENT_CACHE.parent.mkdir(parents=True, exist_ok=True)
-        SENT_CACHE.write_text(json.dumps({"at": time.time(), "text": text}), encoding="utf-8")
+        SENT_CACHE.write_text(json.dumps({"at": time.time(), "text": text}), encoding="utf-8", newline="\n")
     except OSError:
         pass
     return text or None
@@ -785,7 +785,7 @@ def health_nudge(today: dt.date, refresh: bool = False) -> str | None:
         return None
     try:
         HEALTH_CACHE.parent.mkdir(parents=True, exist_ok=True)
-        HEALTH_CACHE.write_text(json.dumps({"date": today.isoformat(), "text": text}), encoding="utf-8")
+        HEALTH_CACHE.write_text(json.dumps({"date": today.isoformat(), "text": text}), encoding="utf-8", newline="\n")
     except OSError:
         pass
     return f"点検: {text}。`self-diagnose` を回す頃合いです。" if text else None
